@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estacionalidad y OLAP - SIDPOL BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      if (localStorage.getItem('sidpol_tema_oscuro') === '1')
+        document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body
+    data-vista="estacionalidad_olap"
+    data-titulo="Estacionalidad (Índice 100) y Explorador OLAP"
+  >
+    <div id="contenido_vista" class="space-y-4">
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm space-y-3"
+      >
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap gap-3 items-end">
+            <div class="w-40">
+              <label class="block text-xs text-neutral-500 mb-1">Slice: Año</label
+              ><select id="f_ol_anio"></select>
+            </div>
+            <div class="w-52">
+              <label class="block text-xs text-neutral-500 mb-1">Slice: Región</label
+              ><select id="f_ol_region"></select>
+            </div>
+            <div>
+              <div class="text-xs text-neutral-500 mb-1">Dice: Modalidad</div>
+              <div id="f_ol_mod" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+          <button
+            id="btn_limpiar_ol"
+            class="px-3 py-1.5 text-xs rounded-xl border border-neutral-200 dark:border-neutral-700"
+          >
+            Limpiar
+          </button>
+        </div>
+        <div
+          id="chips_ol"
+          class="hidden flex-wrap items-center gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800"
+        ></div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+      >
+        <h3 class="text-sm font-semibold mb-1">
+          Mapa de Calor de Estacionalidad Mensual (100 = Promedio Mensual de Cada Modalidad, Años
+          Completos)
+        </h3>
+        <p class="text-xs text-neutral-500 mb-2">
+          Valores &gt; 100 indican meses estacionalmente más altos; &lt; 100 meses más bajos
+        </p>
+        <div id="graf_ol_estac" class="w-full h-80"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div
+          class="lg:col-span-6 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <h3 class="text-sm font-semibold mb-2">OLAP Roll-Up: Top 10 Departamentos</h3>
+          <div id="graf_ol_rollup" class="w-full h-72"></div>
+        </div>
+        <div
+          class="lg:col-span-6 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <h3 class="text-sm font-semibold mb-2">OLAP Drill-Down: Trimestre &rarr; Mes</h3>
+          <div id="graf_ol_drill" class="w-full h-72"></div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm flex flex-col"
+      >
+        <h3 class="text-sm font-semibold mb-2">OLAP Pivot: Modalidades &times; Años</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[680px] text-xs text-left">
+            <thead
+              id="thead_ol_pivot"
+              class="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700"
+            ></thead>
+            <tbody
+              id="tbody_ol_pivot"
+              class="divide-y divide-neutral-100 dark:divide-neutral-800"
+            ></tbody>
+            <tfoot id="tfoot_ol_pivot" class="bg-neutral-900 text-white font-semibold"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+    <script src="./assets/js/comun.js"></script>
+    <script src="./assets/js/estacionalidad_olap.js"></script>
+  </body>
+</html>

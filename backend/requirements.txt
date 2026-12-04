@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+pyodbc; sys_platform == "win32"
+psycopg[binary]
+openpyxl
+reportlab
+matplotlib
+google-genai
+numpy==2.4.2
+pandas==3.0.0
+scikit-learn==1.9.1
+lightgbm==4.7.0
+statsmodels==0.15.0
+joblib==1.6.0

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>SIDPOL BI - UNCP FIS</title>
+  <script>
+    if (localStorage.getItem("sidpol_token")) {
+      window.location.replace("./resumen_general.html");
+    } else {
+      window.location.replace("./login.html");
+    }
+</script>
+</head>
+<body></body>
+</html>

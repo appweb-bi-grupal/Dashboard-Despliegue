@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Usuarios - SIDPOL BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      if (localStorage.getItem('sidpol_tema_oscuro') === '1')
+        document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body data-vista="admin_usuarios" data-titulo="Administración de Usuarios">
+    <div id="contenido_vista" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <form
+        id="form_crear_usuario"
+        class="lg:col-span-4 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-4"
+      >
+        <div>
+          <h2 class="text-sm font-semibold">Registrar Nuevo Usuario</h2>
+          <p class="text-xs text-neutral-500">Se guarda en SQLite local o PostgreSQL Aiven</p>
+        </div>
+        <div id="admin_alerta" class="hidden rounded-xl px-3 py-2 text-xs font-medium"></div>
+        <div>
+          <label class="block text-xs font-medium text-neutral-500 mb-1">Usuario</label>
+          <input
+            id="nuevo_usuario"
+            type="text"
+            required
+            minlength="3"
+            class="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 px-3 py-2 text-xs"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-neutral-500 mb-1">Contraseña</label>
+          <input
+            id="nuevo_password"
+            type="password"
+            required
+            minlength="4"
+            class="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 px-3 py-2 text-xs"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-neutral-500 mb-1">Rol</label>
+          <select
+            id="nuevo_rol"
+            class="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 px-3 py-2 text-xs"
+          >
+            <option value="usuario">Usuario (solo lectura)</option>
+            <option value="admin">Admin (gestión total)</option>
+          </select>
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold"
+        >
+          Crear Usuario
+        </button>
+      </form>
+
+      <div
+        class="lg:col-span-8 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm"
+      >
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold">Usuarios Registrados</h2>
+          <span
+            id="admin_total_usuarios"
+            class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-neutral-100 dark:bg-neutral-800"
+            >-</span
+          >
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[540px] text-xs text-left">
+            <thead
+              class="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700"
+            >
+              <tr>
+                <th class="py-2 px-3">ID</th>
+                <th class="py-2 px-3">Usuario</th>
+                <th class="py-2 px-3">Rol</th>
+                <th class="py-2 px-3 text-center">Estado</th>
+                <th class="py-2 px-3">Creado</th>
+                <th class="py-2 px-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody
+              id="tabla_admin_usuarios"
+              class="divide-y divide-neutral-100 dark:divide-neutral-800"
+            ></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <script src="./assets/js/comun.js"></script>
+    <script src="./assets/js/admin_usuarios.js"></script>
+  </body>
+</html>

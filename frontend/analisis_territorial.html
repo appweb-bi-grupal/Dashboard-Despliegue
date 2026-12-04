@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapa Territorial - SIDPOL BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      if (localStorage.getItem('sidpol_tema_oscuro') === '1')
+        document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body data-vista="analisis_territorial" data-titulo="Análisis Territorial y Mapa Geográfico">
+    <div id="contenido_vista" class="space-y-4">
+      <div
+        id="chips_at"
+        class="hidden bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 px-4 py-2.5 shadow-sm flex-wrap items-center gap-2"
+      ></div>
+
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm space-y-3"
+      >
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap gap-3 items-end">
+            <div class="w-40">
+              <label class="block text-xs text-neutral-500 mb-1">Año</label
+              ><select id="f_at_anio"></select>
+            </div>
+            <div class="w-52">
+              <label class="block text-xs text-neutral-500 mb-1">Región</label
+              ><select id="f_at_region"></select>
+            </div>
+            <div>
+              <div class="text-xs text-neutral-500 mb-1">Modalidad</div>
+              <div id="f_at_mod" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+          <button
+            id="btn_limpiar_at"
+            class="px-3 py-1.5 text-xs rounded-xl border border-neutral-200 dark:border-neutral-700"
+          >
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <div class="text-xs text-neutral-500">Denuncias</div>
+          <div
+            id="kpi_at_den"
+            class="text-2xl font-bold text-emerald-800 dark:text-emerald-400 mt-1"
+          >
+            -
+          </div>
+        </div>
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <div class="text-xs text-neutral-500">Regiones</div>
+          <div id="kpi_at_reg" class="text-2xl font-bold mt-1">-</div>
+        </div>
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <div class="text-xs text-neutral-500">Provincias</div>
+          <div id="kpi_at_prov" class="text-2xl font-bold mt-1">-</div>
+        </div>
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <div class="text-xs text-neutral-500">Distritos</div>
+          <div id="kpi_at_dist" class="text-2xl font-bold mt-1">-</div>
+        </div>
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm col-span-2 lg:col-span-1"
+        >
+          <div class="text-xs text-neutral-500">Concentración Top 3</div>
+          <div id="kpi_at_top3" class="text-2xl font-bold text-amber-600 mt-1">-</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div
+          class="lg:col-span-6 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm flex flex-col"
+        >
+          <h3 class="text-sm font-semibold mb-2">
+            Mapa de Denuncias por Región (clic para filtrar)
+          </h3>
+          <div
+            id="mapa_at"
+            class="w-full flex-1 min-h-[26rem] rounded-xl z-0 overflow-hidden dark:[&_.leaflet-tile-pane]:invert dark:[&_.leaflet-tile-pane]:hue-rotate-180"
+          ></div>
+        </div>
+        <div
+          class="lg:col-span-6 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm flex flex-col"
+        >
+          <h3 class="text-sm font-semibold mb-2">Detalle Territorial por Región</h3>
+          <div class="overflow-auto max-h-[26rem]">
+            <table class="w-full text-xs text-left">
+              <thead
+                class="bg-neutral-50 dark:bg-neutral-800 sticky top-0 border-b border-neutral-200 dark:border-neutral-700"
+              >
+                <tr>
+                  <th class="py-2 px-2">Región</th>
+                  <th class="py-2 px-2 text-right">Denuncias</th>
+                  <th class="py-2 px-2 text-right">%</th>
+                  <th class="py-2 px-2">Modalidad Top</th>
+                </tr>
+              </thead>
+              <tbody
+                id="tabla_at_reg"
+                class="divide-y divide-neutral-100 dark:divide-neutral-800"
+              ></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+      >
+        <h3 class="text-sm font-semibold mb-2">Top 15 Provincias con Mayor Carga Delictiva</h3>
+        <div id="graf_at_prov" class="w-full h-80"></div>
+      </div>
+    </div>
+    <script src="./assets/js/comun.js"></script>
+    <script src="./assets/js/analisis_territorial.js"></script>
+  </body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detección de Anomalías - SIDPOL BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      if (localStorage.getItem('sidpol_tema_oscuro') === '1')
+        document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body
+    data-vista="anomalias_tendencias"
+    data-titulo="Detección de Anomalías Espacio-Temporales (Consenso 4 Métodos)"
+  >
+    <div id="contenido_vista" class="space-y-4">
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm space-y-3"
+      >
+        <div class="flex flex-wrap gap-3 items-end justify-between">
+          <div class="flex flex-wrap gap-3 items-end">
+            <div class="w-48">
+              <label class="block text-xs text-neutral-500 mb-1">Región</label
+              ><select id="f_an_reg"></select>
+            </div>
+            <div class="w-44">
+              <label class="block text-xs text-neutral-500 mb-1">Modalidad</label
+              ><select id="f_an_mod"></select>
+            </div>
+            <div class="w-36">
+              <label class="block text-xs text-neutral-500 mb-1">Tipo</label
+              ><select id="f_an_tipo">
+                <option value="TODOS">Todos</option>
+                <option value="Pico al alza">Pico al alza</option>
+                <option value="Caída atípica">Caída atípica</option>
+              </select>
+            </div>
+          </div>
+          <button
+            id="btn_limpiar_an"
+            class="px-3 py-2 text-xs rounded-xl border border-neutral-200 dark:border-neutral-700"
+          >
+            Limpiar
+          </button>
+        </div>
+        <div
+          id="chips_an"
+          class="hidden flex-wrap items-center gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800"
+        ></div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <div class="text-xs text-neutral-500">Consenso (&ge; 3 de 4)</div>
+          <div id="k_an_cons" class="text-2xl font-bold text-red-600 mt-1">-</div>
+        </div>
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <div class="text-xs text-neutral-500">MAD Z-Score Robusto</div>
+          <div id="k_an_mad" class="text-2xl font-bold mt-1">-</div>
+        </div>
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <div class="text-xs text-neutral-500">Isolation Forest</div>
+          <div id="k_an_if" class="text-2xl font-bold mt-1">-</div>
+        </div>
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <div class="text-xs text-neutral-500">Local Outlier Factor</div>
+          <div id="k_an_lof" class="text-2xl font-bold mt-1">-</div>
+        </div>
+        <div
+          class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm col-span-2 lg:col-span-1"
+        >
+          <div class="text-xs text-neutral-500">One-Class SVM</div>
+          <div id="k_an_svm" class="text-2xl font-bold mt-1">-</div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+      >
+        <h3 class="text-sm font-semibold mb-2">
+          Anomalías de Consenso Detectadas por Mes (Pico Pandemia Abr 2020 y Picos Recientes)
+        </h3>
+        <div id="graf_an_mes" class="w-full h-64"></div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+      >
+        <h3 class="text-sm font-semibold mb-2">
+          Eventos Anómalos Detectados por Votación (&ge; 3 algoritmos coinciden)
+        </h3>
+        <div class="overflow-auto max-h-[28rem]">
+          <table class="w-full text-xs text-left">
+            <thead
+              class="bg-neutral-50 dark:bg-neutral-800 sticky top-0 border-b border-neutral-200 dark:border-neutral-700"
+            >
+              <tr>
+                <th class="py-2 px-2">Mes</th>
+                <th class="py-2 px-2">Región</th>
+                <th class="py-2 px-2">Modalidad</th>
+                <th class="py-2 px-2 text-right">Real</th>
+                <th class="py-2 px-2 text-right">Media 12m</th>
+                <th class="py-2 px-2 text-right">Z-Local</th>
+                <th class="py-2 px-2">Tipo</th>
+                <th class="py-2 px-2 text-center">Votos</th>
+              </tr>
+            </thead>
+            <tbody
+              id="tbody_an"
+              class="divide-y divide-neutral-100 dark:divide-neutral-800"
+            ></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <script src="./assets/js/comun.js"></script>
+    <script src="./assets/js/anomalias_tendencias.js"></script>
+  </body>
+</html>

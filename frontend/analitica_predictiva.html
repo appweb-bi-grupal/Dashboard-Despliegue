@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Machine Learning y Pronóstico - SIDPOL BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      if (localStorage.getItem('sidpol_tema_oscuro') === '1')
+        document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body
+    data-vista="analitica_predictiva"
+    data-titulo="Machine Learning, Pronósticos y Clustering Territorial"
+  >
+    <div id="contenido_vista" class="space-y-4">
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3"
+      >
+        <div>
+          <h2 class="text-sm font-semibold">
+            Modelos Ganadores Validados (Holt-Winters - SARIMAX - LightGBM - K-Means)
+          </h2>
+          <p class="text-xs text-neutral-500">
+            Clic en cualquier punto del gráfico PCA o mapa para cruzar automáticamente el pronóstico
+            regional
+          </p>
+        </div>
+        <button
+          id="btn_reentrenar_ml"
+          class="hidden px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-800 text-white hover:bg-emerald-700"
+        >
+          Reentrenar Modelos
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <form
+          id="form_sim_ml"
+          class="lg:col-span-4 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-3"
+        >
+          <h3 class="text-sm font-semibold">1. Simulador Predictivo Distrital (LightGBM)</h3>
+          <div>
+            <label class="block text-xs text-neutral-500 mb-1">Región</label
+            ><select id="ml_reg_sim"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-500 mb-1">Distrito (Provincia)</label
+            ><select id="ml_dist_sim"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-500 mb-1">Modalidad Delictiva</label
+            ><select id="ml_mod_sim"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-neutral-500 mb-1">Año</label
+              ><select id="ml_anio_sim">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-neutral-500 mb-1">Mes</label
+              ><select id="ml_mes_sim">
+                <option value="8">Agosto</option>
+                <option value="9">Setiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4">Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-500 mb-1"
+              >Simular "Qué pasa si" mes previo tuvo (opcional)</label
+            >
+            <input
+              id="ml_prev_sim"
+              type="number"
+              min="0"
+              placeholder="Dejar vacío para usar dato real histórico"
+              class="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 px-3 py-2 text-xs"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold"
+          >
+            Predecir con LightGBM
+          </button>
+        </form>
+
+        <div class="lg:col-span-8 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+            >
+              <div class="text-xs text-neutral-500">Denuncias Esperadas</div>
+              <div
+                id="res_sim_demanda"
+                class="text-3xl font-bold text-emerald-800 dark:text-emerald-400 mt-1"
+              >
+                -
+              </div>
+              <div id="res_sim_ubic" class="text-[11px] text-neutral-400 mt-1">-</div>
+            </div>
+            <div
+              class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-neutral-500">Alerta de Pico (&ge; +30%)</span
+                ><span id="badge_sim_riesgo" class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  >-</span
+                >
+              </div>
+              <div id="res_sim_prob" class="text-3xl font-bold mt-1">-</div>
+              <div id="res_sim_umbral" class="text-[11px] text-neutral-400 mt-1">-</div>
+            </div>
+            <div class="bg-neutral-900 text-white rounded-2xl p-4 shadow-sm space-y-1 text-xs">
+              <div class="font-semibold text-amber-400">Contexto Histórico Real</div>
+              <div id="res_sim_ctx">Selecciona un distrito y presiona Predecir.</div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+          >
+            <h3 class="text-sm font-semibold mb-2">Últimos 12 Meses del Distrito y Predicción</h3>
+            <div id="graf_sim_hist" class="w-full h-56"></div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm space-y-3"
+      >
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold">
+              2. Pronóstico Dinámico de Series Temporales (Holt-Winters / SARIMAX / Ridge)
+            </h3>
+            <p id="lbl_pron_info" class="text-xs text-neutral-500">-</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-end">
+            <div class="w-48">
+              <label class="block text-[11px] text-neutral-500 mb-1">Región</label
+              ><select id="ml_pron_reg"></select>
+            </div>
+            <div class="w-44">
+              <label class="block text-[11px] text-neutral-500 mb-1">Modalidad</label
+              ><select id="ml_pron_mod"></select>
+            </div>
+            <div class="w-28">
+              <label class="block text-[11px] text-neutral-500 mb-1">Horizonte</label
+              ><select id="ml_pron_h">
+                <option value="5">5 meses</option>
+                <option value="6" selected>6 meses</option>
+                <option value="12">12 meses</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="graf_pron_serie" class="w-full h-72"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div
+          class="lg:col-span-6 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm space-y-2"
+        >
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-semibold">3. Perfiles Delictivos (K-Means + PCA)</h3>
+              <p id="lbl_cl_info" class="text-xs text-neutral-500">-</p>
+            </div>
+            <select id="ml_cl_nivel" class="w-36">
+              <option value="regiones">26 Regiones</option>
+              <option value="provincias">196 Provincias</option>
+            </select>
+          </div>
+          <div id="graf_cl_pca" class="w-full h-80"></div>
+        </div>
+
+        <div
+          class="lg:col-span-6 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm flex flex-col space-y-3"
+        >
+          <h3 class="text-sm font-semibold">4. Mapa de Perfiles Territoriales</h3>
+          <div
+            id="mapa_cl"
+            class="w-full h-56 rounded-xl z-0 overflow-hidden dark:[&_.leaflet-tile-pane]:invert dark:[&_.leaflet-tile-pane]:hue-rotate-180"
+          ></div>
+          <h3 class="text-sm font-semibold pt-1">Desempeño Validado de Modelos</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead
+                class="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700"
+              >
+                <tr>
+                  <th class="py-1.5 px-2">Modelo</th>
+                  <th class="py-1.5 px-2">Algoritmo</th>
+                  <th class="py-1.5 px-2 text-right">Métrica</th>
+                  <th class="py-1.5 px-2 text-right">Filas</th>
+                </tr>
+              </thead>
+              <tbody
+                id="tbody_ml_met"
+                class="divide-y divide-neutral-100 dark:divide-neutral-800"
+              ></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="./assets/js/comun.js"></script>
+    <script src="./assets/js/analitica_predictiva.js"></script>
+  </body>
+</html>

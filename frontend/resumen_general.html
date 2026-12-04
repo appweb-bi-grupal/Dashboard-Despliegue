@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resumen Ejecutivo - SIDPOL BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      if (localStorage.getItem('sidpol_tema_oscuro') === '1')
+        document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body data-vista="resumen_general" data-titulo="Resumen Ejecutivo General">
+    <div id="contenido_vista" class="space-y-4">
+      <div
+        id="chips_rg"
+        class="hidden bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 px-4 py-2.5 shadow-sm flex-wrap items-center gap-2"
+      ></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div
+          class="lg:col-span-3 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm space-y-3"
+        >
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">Filtros de Consulta</h2>
+            <button id="btn_limpiar_rg" class="text-xs text-neutral-500 hover:underline">
+              Limpiar
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-500 mb-1">Año</label
+            ><select id="f_rg_anio"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-500 mb-1">Región</label
+            ><select id="f_rg_region"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-500 mb-1">Grupo Delictivo</label
+            ><select id="f_rg_grupo"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-500 mb-1.5">Modalidad</label>
+            <div id="f_rg_mod" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-9 space-y-4">
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div
+              class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+            >
+              <div class="text-xs text-neutral-500">Total Denuncias</div>
+              <div
+                id="kpi_rg_total"
+                class="text-2xl font-bold text-emerald-800 dark:text-emerald-400 mt-1"
+              >
+                -
+              </div>
+            </div>
+            <div
+              class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+            >
+              <div class="text-xs text-neutral-500">Promedio Mensual</div>
+              <div id="kpi_rg_prom" class="text-2xl font-bold mt-1">-</div>
+            </div>
+            <div
+              class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+            >
+              <div id="kpi_rg_var_tit" class="text-xs text-neutral-500">Variación Interanual</div>
+              <div id="kpi_rg_var" class="text-2xl font-bold text-amber-600 mt-1">-</div>
+            </div>
+            <div
+              class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+            >
+              <div class="text-xs text-neutral-500">Meses con Datos</div>
+              <div id="kpi_rg_meses" class="text-2xl font-bold mt-1">-</div>
+            </div>
+            <div
+              class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+            >
+              <div class="text-xs text-neutral-500">Modalidad Principal</div>
+              <div
+                id="kpi_rg_mod"
+                class="text-sm font-bold text-emerald-800 dark:text-emerald-400 mt-2 truncate"
+              >
+                -
+              </div>
+            </div>
+            <div
+              class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+            >
+              <div class="text-xs text-neutral-500">Región Principal</div>
+              <div id="kpi_rg_reg" class="text-sm font-bold mt-2 truncate">-</div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+          >
+            <h3 class="text-sm font-semibold mb-2">Evolución de Denuncias por Año</h3>
+            <div id="graf_rg_anual" class="w-full h-64"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div
+          class="lg:col-span-4 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <h3 class="text-sm font-semibold mb-2">Participación por Grupo Delictivo</h3>
+          <div id="graf_rg_grupos" class="w-full h-64"></div>
+        </div>
+        <div
+          class="lg:col-span-4 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <h3 class="text-sm font-semibold mb-2">Denuncias por Modalidad</h3>
+          <div id="graf_rg_mods" class="w-full h-64"></div>
+        </div>
+        <div
+          class="lg:col-span-4 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <h3 class="text-sm font-semibold mb-2">Top 15 Regiones</h3>
+          <div id="graf_rg_regiones" class="w-full h-64"></div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+      >
+        <h3 class="text-sm font-semibold mb-2">Serie Histórica Mensual (2018-01 a 2026-07)</h3>
+        <div id="graf_rg_mensual" class="w-full h-64"></div>
+      </div>
+    </div>
+    <script src="./assets/js/comun.js"></script>
+    <script src="./assets/js/resumen_general.js"></script>
+  </body>
+</html>

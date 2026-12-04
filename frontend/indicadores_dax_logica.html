@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Indicadores DAX Lógica - SIDPOL BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      if (localStorage.getItem('sidpol_tema_oscuro') === '1')
+        document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body
+    data-vista="indicadores_dax_logica"
+    data-titulo="Indicadores DAX: Lógica, Participación y Texto"
+  >
+    <div id="contenido_vista" class="space-y-4">
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm space-y-3"
+      >
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div class="text-xs text-neutral-500 mb-1">Filtrar por Modalidad</div>
+            <div id="f_dx_mod" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <button
+            id="btn_limpiar_dx"
+            class="px-3 py-1.5 text-xs rounded-xl border border-neutral-200 dark:border-neutral-700"
+          >
+            Limpiar
+          </button>
+        </div>
+        <div
+          id="chips_dx"
+          class="hidden flex-wrap items-center gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800"
+        ></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-3 space-y-3">
+          <div
+            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+          >
+            <div class="text-xs text-neutral-500">Filas Fact Table</div>
+            <div id="k_dx_rows" class="text-2xl font-bold mt-1">-</div>
+            <div class="text-[11px] text-neutral-400">COUNTROWS(FACT_DENUNCIAS)</div>
+          </div>
+          <div
+            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+          >
+            <div class="text-xs text-neutral-500">Focos &ge; 50 Denuncias/Mes</div>
+            <div
+              id="k_dx_foco"
+              class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1"
+            >
+              -
+            </div>
+            <div class="text-[11px] text-neutral-400">CALCULATE + FILTER(&ge; 50)</div>
+          </div>
+          <div
+            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+          >
+            <div class="text-xs text-neutral-500">Total Formateado Texto</div>
+            <div id="k_dx_fmt" class="text-xl font-bold mt-1">-</div>
+            <div class="text-[11px] text-neutral-400">FORMAT([Denuncias])</div>
+          </div>
+        </div>
+        <div class="lg:col-span-4 space-y-4">
+          <div
+            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+          >
+            <h3 class="text-sm font-semibold">Patrimonio &amp;&amp; Zonas Críticas</h3>
+            <p class="text-[11px] text-neutral-400 mb-2">Operador lógico &amp;&amp;</p>
+            <div id="graf_dx_and" class="w-full h-52"></div>
+          </div>
+          <div
+            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+          >
+            <h3 class="text-sm font-semibold">Robo || Extorsión || Secuestro</h3>
+            <p class="text-[11px] text-neutral-400 mb-2">Operador lógico ||</p>
+            <div id="graf_dx_or" class="w-full h-48"></div>
+          </div>
+        </div>
+        <div
+          class="lg:col-span-5 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm flex flex-col"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-semibold">Región y UBIGEO Texto (CONVERT)</h3>
+              <p class="text-[11px] text-neutral-400">FIRSTNONBLANKVALUE vs LASTNONBLANKVALUE</p>
+            </div>
+            <div class="flex gap-1">
+              <button id="btn_exp_dx" class="px-2 py-1 text-[11px] rounded border">Expandir</button
+              ><button id="btn_con_dx" class="px-2 py-1 text-[11px] rounded border">
+                Contraer
+              </button>
+            </div>
+          </div>
+          <div class="overflow-auto max-h-[29rem]">
+            <table class="w-full text-xs text-left">
+              <thead
+                class="bg-neutral-50 dark:bg-neutral-800 sticky top-0 border-b border-neutral-200 dark:border-neutral-700"
+              >
+                <tr>
+                  <th class="py-2 px-1.5">Región / UBIGEO</th>
+                  <th class="py-2 px-1.5 text-right">Total</th>
+                  <th id="th_dx_p" class="py-2 px-1.5 text-right">1er Año</th>
+                  <th id="th_dx_u" class="py-2 px-1.5 text-right">Últ. Comp.</th>
+                </tr>
+              </thead>
+              <tbody
+                id="tbody_dx"
+                class="divide-y divide-neutral-100 dark:divide-neutral-800"
+              ></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="./assets/js/comun.js"></script>
+    <script src="./assets/js/indicadores_dax_logica.js"></script>
+  </body>
+</html>

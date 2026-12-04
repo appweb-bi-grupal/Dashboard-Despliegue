@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar Sesión - SIDPOL BI - PNP / UNCP FIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      if (localStorage.getItem('sidpol_tema_oscuro') === '1') {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+    <script src="./config.js"></script>
+  </head>
+  <body
+    class="min-h-screen bg-neutral-100 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 antialiased flex flex-col justify-between transition-colors duration-300"
+  >
+    <div
+      id="velo_tema"
+      class="fixed inset-0 z-50 pointer-events-none opacity-0 bg-neutral-950/20 dark:bg-white/10 backdrop-blur-[2px] transition-opacity duration-300"
+    ></div>
+    <div class="p-4 sm:p-6 flex justify-end">
+      <button
+        id="btn_tema_login"
+        type="button"
+        class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 shadow-sm"
+      >
+        <span id="texto_tema_login">Oscuro</span>
+      </button>
+    </div>
+
+    <main class="flex-1 flex items-center justify-center px-4 pb-10">
+      <div
+        class="w-full max-w-md bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-7 shadow-xl space-y-6"
+      >
+        <div class="flex flex-col items-center text-center space-y-3">
+          <div class="flex items-center justify-center gap-4">
+            <img
+              src="./assets/img/logo_uncp.png"
+              alt="UNCP"
+              class="h-12 w-12 object-contain dark:bg-white/90 dark:rounded-lg dark:p-0.5"
+              onerror="this.classList.add('hidden')"
+            />
+            <img
+              src="./assets/img/logo_pnp.png"
+              alt="Policía Nacional del Perú"
+              class="h-12 w-12 object-contain dark:bg-white/90 dark:rounded-lg dark:p-0.5"
+              onerror="this.classList.add('hidden')"
+            />
+            <img
+              src="./assets/img/logo_fis.png"
+              alt="FIS"
+              class="h-12 w-12 object-contain dark:bg-white/90 dark:rounded-lg dark:p-0.5"
+              onerror="this.classList.add('hidden')"
+            />
+          </div>
+          <div>
+            <h1 class="text-xl font-bold tracking-tight text-emerald-800 dark:text-emerald-400">
+              Observatorio SIDPOL BI
+            </h1>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+              Denuncias Policiales del Perú (2018 - 2026) - UNCP - FIS
+            </p>
+          </div>
+        </div>
+
+        <div
+          id="login_error"
+          class="hidden rounded-xl border border-red-200 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:text-red-300"
+        ></div>
+
+        <form id="form_login" class="space-y-4">
+          <div>
+            <label
+              for="login_usuario"
+              class="block text-xs font-medium text-neutral-600 dark:text-neutral-300 mb-1.5"
+              >Usuario</label
+            >
+            <input
+              id="login_usuario"
+              type="text"
+              required
+              autocomplete="username"
+              placeholder="Ingresa tu usuario"
+              class="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+            />
+          </div>
+
+          <div>
+            <label
+              for="login_password"
+              class="block text-xs font-medium text-neutral-600 dark:text-neutral-300 mb-1.5"
+              >Contraseña</label
+            >
+            <div class="relative">
+              <input
+                id="login_password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Ingresa tu contraseña"
+                class="w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 pl-3.5 pr-12 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+              />
+              <button
+                id="btn_ver_password"
+                type="button"
+                class="absolute inset-y-0 right-0 px-3 text-xs text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+              >
+                Ver
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="btn_ingresar"
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition-colors"
+          >
+            Iniciar sesión
+          </button>
+        </form>
+
+        <div
+          class="pt-3 border-t border-neutral-100 dark:border-neutral-800 text-center text-[11px] text-neutral-400 dark:text-neutral-500"
+        >
+          Inteligencia de Negocios - UNCP - FIS - Datos MININTER / PNP SIDPOL
+        </div>
+      </div>
+    </main>
+    <div></div>
+
+    <script>
+      function apiUrl(ruta) {
+        var base = (window.SIDPOL_CONFIG && window.SIDPOL_CONFIG.API_BASE) || '';
+        return base + ruta;
+      }
+
+      function actualizarTextoTema() {
+        var el = document.getElementById('texto_tema_login');
+        if (el)
+          el.textContent = document.documentElement.classList.contains('dark') ? 'Claro' : 'Oscuro';
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (localStorage.getItem('sidpol_token')) {
+          window.location.replace('./resumen_general.html');
+          return;
+        }
+        actualizarTextoTema();
+
+        document.getElementById('btn_tema_login').addEventListener('click', function () {
+          var velo = document.getElementById('velo_tema');
+          if (velo) {
+            velo.classList.remove('opacity-0');
+            velo.classList.add('opacity-100');
+          }
+          setTimeout(function () {
+            var activo = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('sidpol_tema_oscuro', activo ? '1' : '0');
+            actualizarTextoTema();
+            setTimeout(function () {
+              if (velo) {
+                velo.classList.remove('opacity-100');
+                velo.classList.add('opacity-0');
+              }
+            }, 140);
+          }, 140);
+        });
+
+        document.getElementById('btn_ver_password').addEventListener('click', function () {
+          var inp = document.getElementById('login_password');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+
+        document.getElementById('form_login').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var errBox = document.getElementById('login_error');
+          var btn = document.getElementById('btn_ingresar');
+          errBox.classList.add('hidden');
+          btn.disabled = true;
+          btn.textContent = 'Verificando...';
+
+          try {
+            var resp = await fetch(apiUrl('/api/auth/login'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                usuario: document.getElementById('login_usuario').value,
+                password: document.getElementById('login_password').value,
+              }),
+            });
+            var data = await resp.json();
+            if (!resp.ok) {
+              errBox.textContent = data.detail || 'No se pudo iniciar sesión.';
+              errBox.classList.remove('hidden');
+              return;
+            }
+            localStorage.setItem('sidpol_token', data.access_token);
+            localStorage.setItem('sidpol_usuario', JSON.stringify(data.usuario));
+            window.location.href = './resumen_general.html';
+          } catch (err) {
+            errBox.textContent = 'Error de conexión con el servidor API.';
+            errBox.classList.remove('hidden');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Iniciar sesión';
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

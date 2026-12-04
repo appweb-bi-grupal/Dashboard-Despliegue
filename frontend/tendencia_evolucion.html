@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tendencia y Variaciones - SIDPOL BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      if (localStorage.getItem('sidpol_tema_oscuro') === '1')
+        document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body
+    data-vista="tendencia_evolucion"
+    data-titulo="Evolución Temporal y Variaciones Interanuales"
+  >
+    <div id="contenido_vista" class="space-y-4">
+      <div
+        class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm space-y-3"
+      >
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap gap-4 items-end">
+            <div class="w-56">
+              <label class="block text-xs text-neutral-500 mb-1">Región</label
+              ><select id="f_te_region"></select>
+            </div>
+            <div>
+              <div class="text-xs text-neutral-500 mb-1">Modalidad</div>
+              <div id="f_te_mod" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+          <button
+            id="btn_limpiar_te"
+            class="px-3 py-1.5 text-xs rounded-xl border border-neutral-200 dark:border-neutral-700"
+          >
+            Limpiar
+          </button>
+        </div>
+        <div
+          id="chips_te"
+          class="hidden flex-wrap items-center gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800"
+        ></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div
+          class="lg:col-span-7 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <h3 class="text-sm font-semibold mb-2">Comparativa Mensual Multi-Año (Ene. a Dic.)</h3>
+          <div id="graf_te_curvas" class="w-full h-80"></div>
+        </div>
+        <div
+          class="lg:col-span-5 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm flex flex-col"
+        >
+          <h3 class="text-sm font-semibold mb-2">Tabla Anual y Comparativa Ene. a Jul.</h3>
+          <div class="overflow-auto flex-1">
+            <table class="w-full text-xs text-left">
+              <thead
+                class="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700"
+              >
+                <tr>
+                  <th class="py-2 px-2">Año</th>
+                  <th class="py-2 px-2 text-right">Denuncias</th>
+                  <th class="py-2 px-2 text-right">Var %</th>
+                  <th class="py-2 px-2 text-right">Ene. a Jul.</th>
+                  <th class="py-2 px-2 text-right">Var %</th>
+                </tr>
+              </thead>
+              <tbody
+                id="tabla_te_anual"
+                class="divide-y divide-neutral-100 dark:divide-neutral-800"
+              ></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div
+          class="lg:col-span-7 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <h3 class="text-sm font-semibold mb-2">Evolución Mensual Apilada por Grupo Delictivo</h3>
+          <div id="graf_te_grupos" class="w-full h-72"></div>
+        </div>
+        <div
+          class="lg:col-span-5 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 shadow-sm"
+        >
+          <h3 class="text-sm font-semibold mb-2">Variación 2018 vs 2025 por Modalidad (%)</h3>
+          <div id="graf_te_crec" class="w-full h-72"></div>
+        </div>
+      </div>
+    </div>
+    <script src="./assets/js/comun.js"></script>
+    <script src="./assets/js/tendencia_evolucion.js"></script>
+  </body>
+</html>
