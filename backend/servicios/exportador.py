@@ -7,7 +7,6 @@ import subprocess
 import sys
 import tempfile
 import urllib.parse
-import winreg
 from datetime import datetime
 from pathlib import Path
 
@@ -1246,6 +1245,9 @@ def _parsear_filtros_query(query_str: str) -> dict:
 
 
 def _encontrar_opera() -> str:
+    if os.name != "nt":
+        return ""
+    import winreg
     candidatos = [
         Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Opera" / "opera.exe",
         Path(os.environ.get("LOCALAPPDATA", ""))
