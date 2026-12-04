@@ -115,6 +115,11 @@ def api_health():
         "total_denuncias": int(cubo["cantidad"].sum()),
     }
 
+
+@app.head("/api/health")
+def api_health_head():
+    return Response(status_code=200)
+
 @app.post("/api/auth/login")
 def api_login(sol: SolicitudLogin):
     usuario, err = seguridad.autenticar_usuario(sol.usuario, sol.password)
